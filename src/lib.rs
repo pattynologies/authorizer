@@ -13,3 +13,10 @@ pub static PATTYNOLOGIES_ADMIN: RouteTable = RouteTable::from_static(&[RoutePoli
     resource_template: "shops/{shopId}",
     permission: "shop:admin",
 }]);
+
+pub static UMUT_COLAK_ADMIN: RouteTable = RouteTable::from_static(&[RoutePolicy {
+    method: "*",
+    path_template: "/api/admin/ateliers/{atelierId}/**",
+    resource_template: "ateliers/{atelierId}",
+    permission: "atelier:admin",
+}]);

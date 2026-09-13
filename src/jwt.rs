@@ -33,10 +33,16 @@ pub fn verify_subject(
 
     let mut validation = Validation::new(Algorithm::EdDSA);
     validation.set_issuer(&[expected_issuer]);
-    validation.set_audience(&[expected_audience]);
-    validation.set_required_spec_claims(&["exp", "iss", "aud", "sub"]);
     validation.validate_nbf = true;
     validation.leeway = 30;
+    // Authress user tokens without Tenants have `aud: []`. Issuer is the boundary.
+    if expected_audience.is_empty() {
+        validation.validate_aud = false;
+        validation.set_required_spec_claims(&["exp", "iss", "sub"]);
+    } else {
+        validation.set_audience(&[expected_audience]);
+        validation.set_required_spec_claims(&["exp", "iss", "aud", "sub"]);
+    }
 
     let claims = decode::<Claims>(token, &key, &validation)
         .map_err(|_| JwtError::VerificationFailed)?

@@ -55,7 +55,7 @@ fn fixture() -> Fixture {
     }
 }
 
-fn token(fixture: &Fixture, claims: &Claims) -> String {
+fn token(fixture: &Fixture, claims: &impl Serialize) -> String {
     let mut header = Header::new(Algorithm::EdDSA);
     header.kid = Some(KID.into());
     encode(&header, claims, &fixture.encoding_key).expect("token")
@@ -114,6 +114,56 @@ fn wrong_audience_fails() {
 
     assert_eq!(
         verify_subject(&jwt, &keys.jwks, ISSUER, "other-audience").unwrap_err(),
+        JwtError::VerificationFailed
+    );
+}
+
+#[derive(Serialize)]
+struct EmptyAudClaims {
+    sub: String,
+    iss: String,
+    aud: Vec<String>,
+    exp: u64,
+    nbf: u64,
+}
+
+#[test]
+fn empty_expected_audience_accepts_authress_token_with_empty_aud() {
+    let keys = fixture();
+    let issued = now();
+    let jwt = token(
+        &keys,
+        &EmptyAudClaims {
+            sub: SUBJECT.into(),
+            iss: ISSUER.into(),
+            aud: vec![],
+            exp: issued + 3600,
+            nbf: issued - 30,
+        },
+    );
+
+    let subject = verify_subject(&jwt, &keys.jwks, ISSUER, "").expect("verified");
+
+    assert_eq!(subject, SUBJECT);
+}
+
+#[test]
+fn empty_aud_fails_when_audience_is_required() {
+    let keys = fixture();
+    let issued = now();
+    let jwt = token(
+        &keys,
+        &EmptyAudClaims {
+            sub: SUBJECT.into(),
+            iss: ISSUER.into(),
+            aud: vec![],
+            exp: issued + 3600,
+            nbf: issued - 30,
+        },
+    );
+
+    assert_eq!(
+        verify_subject(&jwt, &keys.jwks, ISSUER, AUDIENCE).unwrap_err(),
         JwtError::VerificationFailed
     );
 }

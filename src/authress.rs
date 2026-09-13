@@ -40,10 +40,28 @@ impl PermissionChecker for AuthressPermissionChecker {
             .await
         {
             Ok(()) => Ok(true),
-            Err(AuthressSdkError::ResponseError(response)) if response.status.as_u16() == 404 => {
-                Ok(false)
+            Err(AuthressSdkError::ResponseError(response)) => {
+                if response.status.as_u16() == 404 {
+                    return Ok(false);
+                }
+                tracing::error!(
+                    status = response.status.as_u16(),
+                    body = %response.content,
+                    %resource,
+                    %permission,
+                    "authress authorize_user http error"
+                );
+                Err(AuthzError::CheckFailed)
             }
-            Err(_) => Err(AuthzError::CheckFailed),
+            Err(error) => {
+                tracing::error!(
+                    %error,
+                    %resource,
+                    %permission,
+                    "authress authorize_user request error"
+                );
+                Err(AuthzError::CheckFailed)
+            }
         }
     }
 }

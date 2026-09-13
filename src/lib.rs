@@ -1,0 +1,15 @@
+pub mod authorize;
+pub mod authress;
+pub mod http;
+pub mod jwt;
+pub mod rest;
+pub mod routes;
+
+use routes::{RoutePolicy, RouteTable};
+
+pub static PATTYNOLOGIES_ADMIN: RouteTable = RouteTable::from_static(&[RoutePolicy {
+    method: "*",
+    path_template: "/api/admin/shops/{shopId}/**",
+    resource_template: "shops/{shopId}",
+    permission: "shop:admin",
+}]);

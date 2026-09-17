@@ -42,12 +42,24 @@ fn admin_without_atelier_id_is_absent() {
 #[test]
 fn public_booking_paths_are_absent() {
     assert!(UMUT_COLAK_ADMIN
-        .resolve(
-            "POST",
-            "/api/public/ateliers/umut-colak/booking-requests"
-        )
+        .resolve("POST", "/api/public/ateliers/umut-colak/booking-requests")
         .is_none());
     assert!(UMUT_COLAK_ADMIN
         .resolve("GET", "/api/public/ateliers/umut-colak/busy-slots")
         .is_none());
+}
+
+#[test]
+fn custom_domain_stage_prefix_still_maps_to_atelier_admin() {
+    let (_, path) = authorizer::rest::method_and_path(
+        "arn:aws:execute-api:eu-central-1:123:qzi3supso0/Development/GET/api/admin/ateliers/umut-colak/booking-requests",
+        Some("GET"),
+        Some("/Development/api/admin/ateliers/umut-colak/booking-requests"),
+    )
+    .expect("path");
+
+    assert_eq!(
+        resolve("GET", &path),
+        ("ateliers/umut-colak".into(), "atelier:admin")
+    );
 }

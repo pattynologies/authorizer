@@ -16,10 +16,7 @@ fn shop_prefix_covers_admin_proxy_paths() {
         shop_admin.clone()
     );
     assert_eq!(
-        resolve(
-            "GET",
-            "/api/admin/shops/pattynologies/invoices/inv-abc/pdf"
-        ),
+        resolve("GET", "/api/admin/shops/pattynologies/invoices/inv-abc/pdf"),
         shop_admin.clone()
     );
     assert_eq!(
@@ -47,5 +44,22 @@ fn public_contact_and_webhook_paths_are_absent() {
     assert!(PATTYNOLOGIES_ADMIN
         .resolve("POST", "/api/public/webhooks/mollie")
         .is_none());
-    assert!(PATTYNOLOGIES_ADMIN.resolve("POST", "/api/contact").is_none());
+    assert!(PATTYNOLOGIES_ADMIN
+        .resolve("POST", "/api/contact")
+        .is_none());
+}
+
+#[test]
+fn custom_domain_stage_prefix_still_maps_to_shop_admin() {
+    let (_, path) = authorizer::rest::method_and_path(
+        "arn:aws:execute-api:eu-central-1:123:abc/Development/GET/api/admin/shops/pattynologies/products",
+        Some("GET"),
+        Some("/Development/api/admin/shops/pattynologies/products"),
+    )
+    .expect("path");
+
+    assert_eq!(
+        resolve("GET", &path),
+        ("shops/pattynologies".into(), "shop:admin")
+    );
 }

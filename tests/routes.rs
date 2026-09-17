@@ -31,10 +31,7 @@ fn star_method_matches_put() {
 #[test]
 fn prefix_matches_nested_invoice_path() {
     let matched = shop_prefix()
-        .resolve(
-            "GET",
-            "/api/admin/shops/pattynologies/invoices/inv-abc/pdf",
-        )
+        .resolve("GET", "/api/admin/shops/pattynologies/invoices/inv-abc/pdf")
         .expect("prefix");
 
     assert_eq!(matched.resource, "shops/pattynologies");

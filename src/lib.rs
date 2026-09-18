@@ -20,3 +20,18 @@ pub static UMUT_COLAK_ADMIN: RouteTable = RouteTable::from_static(&[RoutePolicy 
     resource_template: "ateliers/{atelierId}",
     permission: "atelier:admin",
 }]);
+
+pub static UMUT_COLAK_GUEST: RouteTable = RouteTable::from_static(&[
+    RoutePolicy {
+        method: "POST",
+        path_template: "/api/public/ateliers/{atelierId}/booking-requests",
+        resource_template: "ateliers/{atelierId}",
+        permission: "atelier:guest",
+    },
+    RoutePolicy {
+        method: "POST",
+        path_template: "/api/public/ateliers/{atelierId}/reviews",
+        resource_template: "ateliers/{atelierId}",
+        permission: "atelier:guest",
+    },
+]);

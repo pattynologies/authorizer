@@ -1,4 +1,4 @@
-use authorizer::UMUT_COLAK_ADMIN;
+use authorizer::{UMUT_COLAK_ADMIN, UMUT_COLAK_GUEST};
 
 fn resolve(method: &str, path: &str) -> (String, &'static str) {
     let matched = UMUT_COLAK_ADMIN
@@ -40,11 +40,32 @@ fn admin_without_atelier_id_is_absent() {
 }
 
 #[test]
-fn public_booking_paths_are_absent() {
+fn public_booking_paths_are_absent_from_admin() {
     assert!(UMUT_COLAK_ADMIN
         .resolve("POST", "/api/public/ateliers/umut-colak/booking-requests")
         .is_none());
     assert!(UMUT_COLAK_ADMIN
+        .resolve("GET", "/api/public/ateliers/umut-colak/busy-slots")
+        .is_none());
+}
+
+#[test]
+fn public_posts_are_guest_authenticated_only() {
+    let guest = UMUT_COLAK_GUEST
+        .resolve("POST", "/api/public/ateliers/umut-colak/booking-requests")
+        .expect("booking POST");
+    assert_eq!(guest.resource, "ateliers/umut-colak");
+    assert_eq!(guest.permission, "atelier:guest");
+
+    let review = UMUT_COLAK_GUEST
+        .resolve("POST", "/api/public/ateliers/umut-colak/reviews")
+        .expect("review POST");
+    assert_eq!(review.resource, "ateliers/umut-colak");
+
+    assert!(UMUT_COLAK_GUEST
+        .resolve("GET", "/api/public/ateliers/umut-colak/reviews")
+        .is_none());
+    assert!(UMUT_COLAK_GUEST
         .resolve("GET", "/api/public/ateliers/umut-colak/busy-slots")
         .is_none());
 }

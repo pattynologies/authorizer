@@ -20,6 +20,14 @@ fn shop_prefix_covers_admin_proxy_paths() {
         shop_admin.clone()
     );
     assert_eq!(
+        resolve("PUT", "/api/admin/shops/pattynologies/feature-flags/care"),
+        shop_admin.clone()
+    );
+    assert_eq!(
+        resolve("GET", "/api/admin/shops/pattynologies/feature-flags"),
+        shop_admin.clone()
+    );
+    assert_eq!(
         resolve("PUT", "/api/admin/shops/pattynologies/settings"),
         shop_admin
     );

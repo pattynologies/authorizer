@@ -4,6 +4,7 @@ pub mod http;
 pub mod jwt;
 pub mod rest;
 pub mod routes;
+pub mod socket;
 
 use routes::{RoutePolicy, RouteTable};
 

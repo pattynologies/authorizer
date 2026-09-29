@@ -36,3 +36,7 @@ pub static UMUT_COLAK_GUEST: RouteTable = RouteTable::from_static(&[
         permission: "atelier:guest",
     },
 ]);
+
+pub fn umut_colak_allows_anonymous(method: &str, path: &str) -> bool {
+    UMUT_COLAK_GUEST.resolve(method, path).is_some()
+}

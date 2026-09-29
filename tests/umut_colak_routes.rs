@@ -71,6 +71,22 @@ fn public_posts_are_guest_authenticated_only() {
 }
 
 #[test]
+fn guest_posts_allow_anonymous() {
+    assert!(authorizer::umut_colak_allows_anonymous(
+        "POST",
+        "/api/public/ateliers/umut-colak/booking-requests"
+    ));
+    assert!(authorizer::umut_colak_allows_anonymous(
+        "POST",
+        "/api/public/ateliers/umut-colak/reviews"
+    ));
+    assert!(!authorizer::umut_colak_allows_anonymous(
+        "GET",
+        "/api/admin/ateliers/umut-colak/booking-requests"
+    ));
+}
+
+#[test]
 fn custom_domain_stage_prefix_still_maps_to_atelier_admin() {
     let (_, path) = authorizer::rest::method_and_path(
         "arn:aws:execute-api:eu-central-1:123:qzi3supso0/Development/GET/api/admin/ateliers/umut-colak/booking-requests",

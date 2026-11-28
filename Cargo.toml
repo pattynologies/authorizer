@@ -5,9 +5,9 @@ edition = "2021"
 
 [dependencies]
 async-trait = "0.1"
-# Forked Authress SDK (third_party/authress-sdk.rs): reqwest 0.12 + rustls.
+# Forked Authress SDK: reqwest 0.12 + rustls.
 # crates.io 0.1.66 still pulls openssl via reqwest 0.11 native-tls.
-authress = { path = "../../third_party/authress-sdk.rs" }
+authress = { git = "https://github.com/pattynologies/authress-sdk.rs.git", rev = "0018fdd0d43a65671882920d08303ab2eea7d476" }
 jsonwebtoken = { version = "11", features = ["rust_crypto"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
